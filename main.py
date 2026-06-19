@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from database import supabase
 from models import UserRegister, UserLogin, CategoryCreate, ExpenseCreate, BudgetCreate
-
 
 from auth import (
     hash_password,
@@ -12,6 +12,18 @@ from auth import (
 
 app = FastAPI(
     title="Finance Tracker API"
+)
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://localhost:5174"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 @app.get("/")
@@ -82,6 +94,7 @@ def login(user: UserLogin):
         "access_token": token,
         "token_type": "bearer"
     }
+
 @app.post("/categories")
 def create_category(category: CategoryCreate):
 
@@ -93,6 +106,7 @@ def create_category(category: CategoryCreate):
     ).execute()
 
     return response.data
+
 @app.post("/expenses")
 def create_expense(expense: ExpenseCreate):
 
@@ -107,6 +121,7 @@ def create_expense(expense: ExpenseCreate):
     ).execute()
 
     return response.data
+
 @app.get("/expenses")
 def get_expenses():
 
@@ -128,6 +143,7 @@ def create_budget(budget: BudgetCreate):
     ).insert(data).execute()
 
     return response.data
+
 @app.get("/budgets")
 def get_budgets():
 
@@ -204,3 +220,40 @@ def budget_summary(user_id: str):
         "total_expense": total_expense,
         "remaining": total_budget - total_expense
     }
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+def root():
+    return {"message": "Finance Tracker API"}
+
+
+from fastapi import FastAPI
+
+app = FastAPI(
+    title="Finance Tracker API",
+    description="Personal Finance Tracker Backend",
+    version="1.0.0"
+)
+
+@app.get("/")
+def root():
+    return {"message": "Finance Tracker API"}
+
+@app.get("/expenses")
+def get_expenses():
+    return [
+        {"id": 1, "title": "Food", "amount": 500},
+        {"id": 2, "title": "Travel", "amount": 1000}
+    ]
